@@ -187,4 +187,4 @@ Animations respect the "reduce motion" setting of the visitor's device.
 
 ## Author
 
-Built by *your name here* as a portfolio project.
+Built by Ayesha as an Internship project.
