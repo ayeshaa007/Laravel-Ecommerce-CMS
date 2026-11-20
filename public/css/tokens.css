@@ -1,0 +1,64 @@
+@font-face {
+    font-family: 'Inter';
+    src: url('../fonts/inter-latin-wght-normal.woff2') format('woff2');
+    font-weight: 100 900;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: 'Cormorant Garamond';
+    src: url('../fonts/cormorant-garamond-latin-wght-normal.woff2') format('woff2');
+    font-weight: 300 700;
+    font-style: normal;
+    font-display: swap;
+}
+
+:root {
+    --ivory: #F7F3EE;
+    --surface: #FFFFFF;
+    --accent: #B86F52;
+    --accent-strong: #A65D41;
+    --accent-dark: #8E4D34;
+    --champagne: #D8C3A5;
+    --champagne-soft: #F1E7D8;
+    --champagne-faint: #FAF6F0;
+    --espresso: #2B211D;
+    --espresso-soft: #3D312B;
+
+    --text: #2B211D;
+    --text-muted: #5A4D45;
+    --text-soft: #75675D;
+    --on-dark: #F7F3EE;
+    --on-dark-muted: #CDBFAF;
+
+    --border: #E9DFD2;
+    --border-strong: #D8C3A5;
+
+    --success: #3E7A4C;
+    --success-bg: #E8F1E6;
+    --success-border: #CFE3CC;
+    --warning: #8F6410;
+    --warning-bg: #FAF0D8;
+    --danger: #B3392E;
+    --danger-bg: #F8E4E0;
+    --danger-border: #EFCBC5;
+    --info: #3F6585;
+    --info-bg: #E7EEF4;
+    --info-hover: #D6E2EC;
+    --purple: #765684;
+    --purple-bg: #EFE8F1;
+
+    --radius-sm: 8px;
+    --radius: 12px;
+    --radius-lg: 18px;
+
+    --shadow-sm: 0 1px 2px rgba(43, 33, 29, 0.05);
+    --shadow-md: 0 12px 30px rgba(43, 33, 29, 0.08);
+
+    --font-heading: 'Cormorant Garamond', 'Playfair Display', Georgia, 'Times New Roman', serif;
+    --font-body: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
+
+    --ease: cubic-bezier(0.22, 0.61, 0.36, 1);
+    --duration: 0.25s;
+}

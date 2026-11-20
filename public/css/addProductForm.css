@@ -1,0 +1,320 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, Helvetica, sans-serif;
+    background: var(--ivory);
+    color: var(--text);
+}
+
+.page-container {
+    display: flex;
+    min-height: 100vh;
+}
+
+.sidebar {
+    width: 250px;
+    background: var(--espresso);
+    color: white;
+    padding: 25px 15px;
+
+    display: flex;
+    flex-direction: column;
+
+    position: fixed;
+    top: 0;
+    bottom: 0;
+    left: 0;
+}
+
+.logo {
+    padding: 0 15px 35px;
+}
+
+.logo h2 {
+    font-size: 25px;
+}
+
+.logo span {
+    color: var(--accent-strong);
+}
+
+.sidebar nav {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.sidebar a {
+    text-decoration: none;
+    color: var(--text-soft);
+
+    padding: 13px 15px;
+
+    border-radius: 8px;
+
+    display: flex;
+    align-items: center;
+    gap: 12px;
+
+    transition: 0.3s;
+}
+
+.sidebar a:hover {
+    background: var(--espresso-soft);
+    color: white;
+}
+
+.sidebar a.active {
+    background: var(--accent-strong);
+    color: white;
+}
+
+.sidebar-bottom {
+    margin-top: auto;
+}
+
+.sidebar-bottom a {
+    margin-top: 8px;
+}
+
+.sidebar-bottom .logout:hover {
+    background: var(--espresso-soft);
+    color: var(--accent-strong);
+}
+
+.main-content {
+    margin-left: 250px;
+    width: calc(100% - 250px);
+
+    padding: 35px 45px;
+}
+
+.page-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+
+    margin-bottom: 30px;
+}
+
+.page-header h1 {
+    font-size: 30px;
+    margin-bottom: 7px;
+}
+
+.page-header p {
+    color: var(--text-soft);
+    font-size: 14px;
+}
+
+.back-button {
+    text-decoration: none;
+
+    padding: 11px 18px;
+
+    border: 1px solid var(--border);
+
+    border-radius: 8px;
+
+    color: var(--text-muted);
+
+    background: white;
+
+    transition: 0.3s;
+}
+
+.back-button:hover {
+    border-color: var(--accent);
+    color: var(--accent-strong);
+}
+
+.form-card {
+    background: white;
+
+    border-radius: 12px;
+
+    padding: 35px;
+
+    max-width: 950px;
+
+    box-shadow: 0 2px 12px rgba(43, 33, 29, 0.05);
+}
+
+.form-grid {
+    display: grid;
+
+    grid-template-columns: 1fr 1fr;
+
+    gap: 24px;
+}
+
+.full-width {
+    grid-column: 1 / -1;
+}
+
+.form-group {
+    display: flex;
+    flex-direction: column;
+}
+
+.form-group label {
+    font-size: 14px;
+
+    font-weight: bold;
+
+    margin-bottom: 9px;
+
+    color: var(--text);
+}
+
+.form-group input,
+.form-group select,
+.form-group textarea {
+
+    width: 100%;
+
+    padding: 13px 14px;
+
+    border: 1px solid var(--border);
+
+    border-radius: 8px;
+
+    font-size: 14px;
+
+    outline: none;
+
+    font-family: inherit;
+
+    background: white;
+
+    transition: 0.3s;
+}
+
+.form-group input:focus,
+.form-group select:focus,
+.form-group textarea:focus {
+
+    border-color: var(--accent);
+
+    box-shadow: 0 0 0 3px rgba(184, 111, 82, 0.12);
+}
+
+.form-group textarea {
+    resize: vertical;
+}
+
+.form-group input::placeholder,
+.form-group textarea::placeholder {
+    color: var(--text-soft);
+}
+
+.form-group input[type="file"] {
+    padding: 10px;
+    cursor: pointer;
+}
+
+.form-group small {
+    color: var(--text-soft);
+
+    font-size: 12px;
+
+    margin-top: 7px;
+}
+
+.form-actions {
+
+    display: flex;
+
+    justify-content: flex-end;
+
+    gap: 12px;
+
+    margin-top: 30px;
+
+    padding-top: 25px;
+
+    border-top: 1px solid var(--border);
+}
+
+.cancel-button,
+.save-button {
+
+    padding: 12px 22px;
+
+    border-radius: 8px;
+
+    font-size: 14px;
+
+    cursor: pointer;
+
+    text-decoration: none;
+
+    font-weight: bold;
+}
+
+.cancel-button {
+
+    border: 1px solid var(--border);
+
+    background: white;
+
+    color: var(--text-muted);
+}
+
+.cancel-button:hover {
+    background: var(--ivory);
+}
+
+.save-button {
+
+    border: none;
+
+    background: var(--accent-strong);
+
+    color: white;
+}
+
+.save-button:hover {
+    background: var(--accent-dark);
+}
+
+@media (max-width: 800px) {
+
+    .form-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .full-width {
+        grid-column: auto;
+    }
+
+    .page-header {
+        align-items: flex-start;
+        gap: 15px;
+    }
+}
+
+@media (max-width: 500px) {
+
+    .page-header {
+        flex-direction: column;
+    }
+
+    .form-card {
+        padding: 22px;
+    }
+
+    .form-actions {
+        flex-direction: column;
+    }
+
+    .cancel-button,
+    .save-button {
+        text-align: center;
+        width: 100%;
+    }
+}
