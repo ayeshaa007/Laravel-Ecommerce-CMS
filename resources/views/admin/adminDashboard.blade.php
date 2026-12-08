@@ -37,6 +37,7 @@
 
             <section class="stats">
 
+                @can('products.view')
                 <div class="stat-card">
                     <div class="stat-icon products-icon"><x-icon name="bag" :size="24" /></div>
 
@@ -45,8 +46,10 @@
                         <h2>{{$productCount}}</h2>
                     </div>
                 </div>
+                @endcan
 
 
+                @can('categories.view')
                 <div class="stat-card">
                     <div class="stat-icon category-icon"><x-icon name="folder" :size="24" /></div>
 
@@ -55,8 +58,10 @@
                         <h2>{{ $categoryCount}}</h2>
                     </div>
                 </div>
+                @endcan
 
 
+                @can('orders.view')
                 <div class="stat-card">
                     <div class="stat-icon order-icon"><x-icon name="box" :size="24" /></div>
 
@@ -65,8 +70,10 @@
                        <h2>{{ $orderCount }}</h2>
                     </div>
                 </div>
+                @endcan
 
 
+                @can('customers.view')
                 <div class="stat-card">
                     <div class="stat-icon user-icon"><x-icon name="users" :size="24" /></div>
 
@@ -75,6 +82,7 @@
                         <h2>{{$userCount}}</h2>
                     </div>
                 </div>
+                @endcan
 
             </section>
 
@@ -91,6 +99,7 @@
 
                 <div class="quick-actions">
 
+                    @can('products.create')
                     <a href="{{route('product.add.form')}}" class="action-card">
                         <div class="action-icon"><x-icon name="plus" :size="24" /></div>
                         <div>
@@ -98,8 +107,10 @@
                             <p>Create a new product</p>
                         </div>
                     </a>
+                    @endcan
 
 
+                    @can('categories.create')
                     <a href="{{route('category.add.form')}}" class="action-card">
                         <div class="action-icon"><x-icon name="folder" :size="24" /></div>
                         <div>
@@ -107,8 +118,10 @@
                             <p>Create a new category</p>
                         </div>
                     </a>
+                    @endcan
 
 
+                    @can('orders.view')
                     <a href="{{ route('order.list') }}" class="action-card">
                         <div class="action-icon"><x-icon name="box" :size="24" /></div>
                         <div>
@@ -116,12 +129,66 @@
                             <p>Manage customer orders</p>
                         </div>
                     </a>
+                    @endcan
 
                 </div>
 
             </section>
 
 
+            @canany(['stock.view'])
+            <section class="section">
+
+                <div class="section-header">
+
+                    <div>
+                        <h2>Low Stock Alert</h2>
+                        <p>Products at or below their low-stock threshold</p>
+                    </div>
+
+                    <span class="badge badge--{{ $lowStockCount > 0 ? 'warning' : 'success' }}">
+                        {{ $lowStockCount }} {{ \Illuminate\Support\Str::plural('SKU', $lowStockCount) }}
+                    </span>
+
+                </div>
+
+                <div class="table-container">
+
+                    <table class="table-admin">
+
+                        <thead>
+                            <tr>
+                                <th>Product</th>
+                                <th>Category</th>
+                                <th>In Stock</th>
+                                <th>Threshold</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+
+                            @forelse ($lowStockProducts as $product)
+                                <tr>
+                                    <td>{{ $product->name }}</td>
+                                    <td>{{ $product->category?->name ?? '—' }}</td>
+                                    <td class="num">{{ $product->quantity }}</td>
+                                    <td class="num">{{ $product->low_stock_threshold }}</td>
+                                    <td><x-status-badge :status="$product->quantity <= 0 ? 'out of stock' : 'low'" /></td>
+                                </tr>
+                            @empty
+                                <tr><td colspan="5" style="text-align:center; padding:30px;">All products are above their thresholds.</td></tr>
+                            @endforelse
+
+                        </tbody>
+                    </table>
+                </div>
+
+            </section>
+            @endcanany
+
+
+            @can('orders.view')
             <section class="section">
 
                 <div class="section-header">
@@ -167,7 +234,7 @@
 
             <td>
 
-                {{ $order->user->name }}
+                {{ $order->contact_name ?: 'Deleted customer' }}
 
             </td>
 
@@ -191,11 +258,12 @@
 
             <td>
 
-                <span class="status {{ strtolower($order->status) }}">
+                <span class="badge badge--{{ $order->status === 'delivered' ? 'success' : ($order->status === 'cancelled' ? 'danger' : ($order->status === 'shipped' ? 'purple' : ($order->status === 'processing' ? 'info' : 'warning'))) }}">
 
                     {{ ucfirst($order->status) }}
 
                 </span>
+                {{-- prefer the component: <x-status-badge :status="$order->status" /> --}}
 
             </td>
 
@@ -243,6 +311,7 @@
                 </div>
 
             </section>
+            @endcan
 
         @endsection
 

@@ -13,27 +13,50 @@ use App\Models\Order;
 
 class DashboardController extends Controller
 {
-    public function showAdminDashboard()
+    public function showAdminDashboard(Request $request)
 {
-    $productCount = Product::count();
+    $user = $request->user();
 
-    $categoryCount = Category::count();
+    // Only load data the current staff member is allowed to see. An empty
+    // result set is used for sections the view hides with @can.
+    $productCount = $user->can('products.view') ? Product::count() : 0;
 
-    $userCount = User::where('role', 'user')->count();
+    $categoryCount = $user->can('categories.view') ? Category::count() : 0;
 
-    $orderCount = Order::count();
+    $userCount = $user->can('customers.view')
+        ? User::where('role', 'user')->count()
+        : 0;
 
-    $recentOrders = Order::with(['user', 'orderItems'])
-        ->latest()
-        ->take(5)
-        ->get();
+    $orderCount = $user->can('orders.view') ? Order::active()->count() : 0;
+
+    $recentOrders = $user->can('orders.view')
+        ? Order::active()
+            ->with(['user', 'orderItems'])
+            ->latest()
+            ->take(5)
+            ->get()
+        : collect();
+
+    $lowStockProducts = $user->can('stock.view')
+        ? Product::lowStock()
+            ->with('category')
+            ->orderBy('quantity')
+            ->take(10)
+            ->get()
+        : collect();
+
+    $lowStockCount = $user->can('stock.view')
+        ? Product::lowStock()->count()
+        : 0;
 
     return view('admin.adminDashboard', compact(
         'productCount',
         'categoryCount',
         'userCount',
         'orderCount',
-        'recentOrders'
+        'recentOrders',
+        'lowStockProducts',
+        'lowStockCount'
     ));
 }
 

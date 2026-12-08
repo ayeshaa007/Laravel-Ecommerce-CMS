@@ -146,14 +146,17 @@
                                 <div class="actions">
 
 
+                                    @can('categories.edit')
                                     <a
                                         href="{{route('category.edit.form',$category->id)}}"
                                         class="edit-btn"
                                     >
                                         Edit
                                     </a>
+                                    @endcan
 
 
+                                    @can('categories.delete')
                                     <form
                                         action="{{route('category.delete',$category->id)}}"
                                         method="POST"
@@ -172,6 +175,7 @@
                                         </button>
 
                                     </form>
+                                    @endcan
 
                                 </div>
 

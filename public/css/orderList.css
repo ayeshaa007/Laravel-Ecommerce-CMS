@@ -42,6 +42,64 @@
     font-size: 14px;
 }
 
+.page-header .back-btn {
+    display: inline-flex;
+
+    align-items: center;
+
+    gap: 6px;
+
+    padding: 10px 15px;
+
+    border: 1px solid var(--border);
+
+    border-radius: 8px;
+
+    background: white;
+
+    color: var(--text-muted);
+
+    text-decoration: none;
+
+    font-size: 12px;
+
+    font-weight: bold;
+
+    transition: 0.2s;
+}
+
+.page-header .back-btn:hover {
+    border-color: var(--accent-strong);
+
+    color: var(--accent-strong);
+}
+
+.archived-notice {
+    margin-bottom: 20px;
+
+    padding: 14px 18px;
+
+    border: 1px solid var(--warning, #e0b252);
+
+    border-left: 4px solid var(--warning, #e0b252);
+
+    border-radius: 8px;
+
+    background: #fdf7e6;
+
+    color: var(--text-soft);
+
+    font-size: 13px;
+}
+
+.archived-notice strong {
+    display: block;
+
+    margin-bottom: 4px;
+
+    color: var(--text);
+}
+
 .orders-card {
     width: 100%;
 
@@ -425,4 +483,46 @@ tbody tr:last-child td {
     .page-header h1 {
         font-size: 25px;
     }
+}
+
+/* Keep order actions readable without relying on the missing dropdown script. */
+.action-buttons {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+}
+
+.action-buttons .view-btn {
+    white-space: nowrap;
+}
+
+.dropdown-actions {
+    display: block;
+}
+
+.action-dropdown-btn {
+    display: none;
+}
+
+.action-dropdown-menu {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding-top: 8px;
+}
+
+.action-dropdown-menu .dropdown-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    color: var(--accent-strong);
+    font-size: 12px;
+    font-weight: 600;
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.action-dropdown-menu .dropdown-item:hover {
+    color: var(--accent-dark);
+    text-decoration: underline;
 }

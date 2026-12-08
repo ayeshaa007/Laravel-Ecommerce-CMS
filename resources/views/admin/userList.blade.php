@@ -176,6 +176,7 @@
                                     >
                                         View
                                     </a>
+                                   @can('customers.delete')
                                    <form
                                         action="{{ route('user.delete', $user->id) }}"
                                         method="POST"
@@ -202,6 +203,7 @@
                                         </button>
 
                                     </form>
+                                    @endcan
 
                                 </div>
 

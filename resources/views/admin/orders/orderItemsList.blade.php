@@ -58,6 +58,15 @@
     </div>
 
 
+    @if ($order->is_archived)
+        <div class="archived-notice">
+            <strong>Archived order — read only.</strong>
+            This order was archived on {{ $order->archived_at?->format('d M Y, H:i') ?? '—' }}.
+            Its status and stock position are final and cannot be changed.
+        </div>
+    @endif
+
+
     <div class="order-info-card">
 
 
@@ -71,7 +80,7 @@
 
                 <div class="customer-avatar">
 
-                    {{ strtoupper(substr($order->contact_name, 0, 1)) }}
+                    {{ strtoupper(substr($order->contact_name ?: '?', 0, 1)) }}
 
                 </div>
 
@@ -112,11 +121,22 @@
         </div>
 
 
+@if (! $order->is_archived)
+@can('orders.status.update')
+@php($nextStatuses = $order::TRANSITIONS[$order->status] ?? [])
 <div class="info-box status-box">
 
     <span class="info-label">
         ORDER STATUS
     </span>
+
+    @if (empty($nextStatuses))
+
+        <strong class="info-value">
+            {{ ucfirst($order->status) }}
+        </strong>
+
+    @else
 
     <form
         action="{{ route('order.status.update', $order->id) }}"
@@ -130,30 +150,11 @@
 
             <select name="status">
 
-                <option value="pending"
-                    {{ strtolower($order->status) == 'pending' ? 'selected' : '' }}>
-                    Pending
-                </option>
-
-                <option value="processing"
-                    {{ strtolower($order->status) == 'processing' ? 'selected' : '' }}>
-                    Processing
-                </option>
-
-                <option value="shipped"
-                    {{ strtolower($order->status) == 'shipped' ? 'selected' : '' }}>
-                    Shipped
-                </option>
-
-                <option value="delivered"
-                    {{ strtolower($order->status) == 'delivered' ? 'selected' : '' }}>
-                    Delivered
-                </option>
-
-                <option value="cancelled"
-                    {{ strtolower($order->status) == 'cancelled' ? 'selected' : '' }}>
-                    Cancelled
-                </option>
+                @foreach ($nextStatuses as $allowed)
+                    <option value="{{ $allowed }}">
+                        {{ ucfirst($allowed) }}
+                    </option>
+                @endforeach
 
             </select>
 
@@ -165,7 +166,11 @@
 
     </form>
 
+    @endif
+
 </div>
+@endcan
+@endif
 
 
         <div class="info-box">
@@ -265,10 +270,12 @@
 
                                     <div class="product-image">
 
-                                        <img
-                                            src="{{ $item->product->image_url }}"
-                                            alt="{{ $item->product->name }}"
-                                        >
+                                        @if ($item->product)
+                                            <img
+                                                src="{{ $item->product->image_url }}"
+                                                alt="{{ $item->product->name }}"
+                                            >
+                                        @endif
 
                                     </div>
 
@@ -276,11 +283,11 @@
                                     <div class="product-details">
 
                                         <strong>
-                                            {{ $item->product->name }}
+                                            {{ $item->product?->name ?? 'Product no longer available' }}
                                         </strong>
 
                                         <span>
-                                            Product ID: {{ $item->product->id }}
+                                            Product ID: {{ $item->product_id }}
                                         </span>
 
                                     </div>
@@ -397,6 +404,8 @@
     </div>
 
 
+@if (! $order->is_archived)
+@can('orders.delete')
 <div class="order-actions">
 
     <div>
@@ -406,7 +415,7 @@
         </h3>
 
         <p>
-            Update the order status or remove this order.
+            Update the order status or archive this order.
         </p>
 
     </div>
@@ -415,7 +424,7 @@
     <form
         action="{{ route('order.delete', $order->id) }}"
         method="POST"
-        onsubmit="return confirm('Are you sure you want to delete this order?')"
+        onsubmit="return confirm('Archive this order? It will be kept for history but removed from active order lists.')"
     >
 
         @csrf
@@ -424,12 +433,14 @@
             type="submit"
             class="delete-order-btn"
         >
-            <x-icon name="trash" :size="16" /> Delete Order
+            <x-icon name="box" :size="16" /> Archive Order
         </button>
 
     </form>
 
 </div>
+@endcan
+@endif
 
 </div>
 

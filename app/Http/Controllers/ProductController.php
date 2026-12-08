@@ -115,7 +115,7 @@ $product->name=$request->name;
 Product::destroy($id);
  return redirect()
             ->route('product.list')
-            ->with('success', 'Product Deleted successful!');    
+            ->with('success', 'Product deleted successfully!');
     }
 
     public function showProductList(Request $request)

@@ -6,6 +6,8 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use App\Models\Product;
 use App\Models\Cart;
+use App\Services\StockService;
+use Illuminate\Support\Facades\DB;
 
 class CartController extends Controller
 {
@@ -50,25 +52,35 @@ public function addToCart(Request $request, $product_id)
         return redirect()->back()->with('error', 'Product is out of stock');
     }
 
-    $cart = Cart::where('user_id', $user->id)
-                ->where('product_id', $product_id)
-                ->first();
+    try {
+        DB::transaction(function () use ($user, $product_id, $product) {
+            $cart = Cart::where('user_id', $user->id)
+                        ->where('product_id', $product_id)
+                        ->first();
 
-    if ($cart) {
-        $cart->quantity += 1;
-        $cart->save();
-    } else {
-        $cart = new Cart();
+            if ($cart) {
+                $cart->quantity += 1;
+                $cart->save();
+            } else {
+                $cart = new Cart();
 
-        $cart->user_id = $user->id;
-        $cart->product_id = $product_id;
-        $cart->quantity = 1;
+                $cart->user_id = $user->id;
+                $cart->product_id = $product_id;
+                $cart->quantity = 1;
 
-        $cart->save();
+                $cart->save();
+            }
+
+            // Reserve (deduct) one unit, recorded in the stock ledger.
+            StockService::reserve($product, 1, $cart);
+        });
+    } catch (\DomainException $e) {
+        if ($request->expectsJson()) {
+            return response()->json(['message' => 'Product is out of stock'], 422);
+        }
+
+        return redirect()->back()->with('error', 'Product is out of stock');
     }
-
-    $product->quantity -= 1;
-    $product->save();
 
     if ($request->expectsJson()) {
         $drawerItems = Cart::where('user_id', $user->id)
@@ -90,11 +102,14 @@ public function addToCart(Request $request, $product_id)
 public function deleteCart($id){
     $cart = Cart::where('user_id', Auth::id())->findOrFail($id);
 
-    if ($cart->product) {
-        $cart->product->increment('quantity', $cart->quantity);
-    }
+    DB::transaction(function () use ($cart) {
+        if ($cart->product) {
+            // Return the reserved units to available stock (logged).
+            StockService::releaseReservation($cart->product, $cart->quantity, $cart);
+        }
 
-    $cart->delete();
+        $cart->delete();
+    });
 
      return redirect()->route('cart.page')
         ->with('success', 'Cart deleted.');
@@ -109,10 +124,12 @@ public function increaseQuantity($id)
             ->with('error', 'No more stock available for this product');
     }
 
-    $cart->quantity += 1;
-    $cart->save();
+    DB::transaction(function () use ($cart) {
+        $cart->quantity += 1;
+        $cart->save();
 
-    $cart->product->decrement('quantity');
+        StockService::reserve($cart->product, 1, $cart);
+    });
 
     return redirect()->route('cart.page');
 }
@@ -125,12 +142,14 @@ public function decreaseQuantity($id)
         return redirect()->route('cart.page');
     }
 
-    $cart->quantity -= 1;
-    $cart->save();
+    DB::transaction(function () use ($cart) {
+        $cart->quantity -= 1;
+        $cart->save();
 
-    if ($cart->product) {
-        $cart->product->increment('quantity');
-    }
+        if ($cart->product) {
+            StockService::releaseReservation($cart->product, 1, $cart);
+        }
+    });
 
     return redirect()->route('cart.page');
 }

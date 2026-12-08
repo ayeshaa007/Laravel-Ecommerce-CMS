@@ -172,7 +172,7 @@
 
                         <span class="category">
 
-                            {{ $product->category->name }}
+                            {{ $product->category?->name ?? 'Uncategorized' }}
 
                         </span>
 

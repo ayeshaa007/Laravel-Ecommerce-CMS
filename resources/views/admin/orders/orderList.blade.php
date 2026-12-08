@@ -74,15 +74,38 @@
             </div>
 
 
-            <span class="order-count">
+            <div style="display: flex; align-items: center; gap: 12px;">
+                <a href="{{ route('order.archived') }}" class="view-btn">
+                    Archived Orders
+                </a>
 
-                {{ $orders->count() }}
+                <span class="order-count">
 
-                {{ \Illuminate\Support\Str::plural('Order', $orders->count()) }}
+                    {{ $orders->count() }}
 
-            </span>
+                    {{ \Illuminate\Support\Str::plural('Order', $orders->count()) }}
+
+                </span>
+            </div>
 
         </div>
+
+        @if(auth()->user()->can('orders.export') || auth()->user()->can('inventory.export'))
+        <div class="export-actions">
+            @can('orders.export')
+            <a href="{{ route('orders.export.csv') }}" class="export-btn export-btn-csv">
+                <x-icon name="download" :size="16" />
+                Export Orders CSV
+            </a>
+            @endcan
+            @can('inventory.export')
+            <a href="{{ route('inventory.export.csv') }}" class="export-btn export-btn-csv">
+                <x-icon name="download" :size="16" />
+                Export Inventory CSV
+            </a>
+            @endcan
+        </div>
+        @endif
 
 
         @if($orders->count() > 0)
@@ -159,9 +182,14 @@
 
                                 <div class="customer">
 
+                                    @php
+                                        $customerName = $order->contact_name ?: 'Deleted customer';
+                                        $customerEmail = $order->contact_email ?: '—';
+                                    @endphp
+
                                     <div class="customer-avatar">
 
-                                        {{ strtoupper(substr($order->user->name, 0, 1)) }}
+                                        {{ strtoupper(substr($customerName, 0, 1)) }}
 
                                     </div>
 
@@ -169,11 +197,11 @@
                                     <div>
 
                                         <strong>
-                                            {{ $order->user->name }}
+                                            {{ $customerName }}
                                         </strong>
 
                                         <span>
-                                            {{ $order->user->email }}
+                                            {{ $customerEmail }}
                                         </span>
 
                                     </div>
@@ -221,24 +249,38 @@
 
                             <td>
 
-                                <span class="status {{ strtolower($order->status) }}">
-
-                                    {{ ucfirst($order->status) }}
-
-                                </span>
+                                <x-status-badge :status="$order->status" />
 
                             </td>
 
 
                             <td>
 
-                                <a
-                                    href="{{ route('order.items.list',$order->id) }}"
-                                    class="view-btn"
-                                >
-                                    View
-                                    <span>→</span>
-                                </a>
+                                <div class="action-buttons">
+                                    <a
+                                        href="{{ route('order.items.list',$order->id) }}"
+                                        class="view-btn"
+                                    >
+                                        View
+                                        <span>→</span>
+                                    </a>
+
+                                    <div class="dropdown-actions">
+                                        <button class="action-dropdown-btn" onclick="toggleDropdown({{ $order->id }})">
+                                            ⋮
+                                        </button>
+                                        <div class="action-dropdown-menu" id="dropdown-{{ $order->id }}">
+                                            <a href="{{ route('order.invoice', $order->id) }}" class="dropdown-item">
+                                                <x-icon name="file-text" :size="14" />
+                                                Invoice PDF
+                                            </a>
+                                            <a href="{{ route('order.packing.slip', $order->id) }}" class="dropdown-item">
+                                                <x-icon name="box" :size="14" />
+                                                Packing Slip
+                                            </a>
+                                        </div>
+                                    </div>
+                                </div>
 
                             </td>
 

@@ -92,7 +92,7 @@
             <div class="stat-tile">
                 <span>Total Spent</span>
                 <strong>Rs. {{ number_format($totalSpent) }}</strong>
-                <small>Excludes cancelled orders</small>
+                <small>Delivered orders only</small>
             </div>
 
             <div class="stat-tile">

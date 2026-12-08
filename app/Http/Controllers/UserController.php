@@ -30,7 +30,7 @@ class UserController extends Controller
        $user->save();
         return redirect()
             ->route('login.form')
-            ->with('success', 'Registration Successfull!');    
+            ->with('success', 'Registration successful!');
         }
    
 
@@ -52,12 +52,12 @@ $request->session()->regenerate();
 if($user->role==='admin'){
    return redirect()
             ->route('dashboard.admin')
-            ->with('success', 'Logged in successful!');    
+            ->with('success', 'Logged in successfully!');
         }
        if($user->role==='user'){
             return redirect()
             ->route('dashboard.user')
-            ->with('success', 'Logged in successful!');    
+            ->with('success', 'Logged in successfully!');
         }
 
         Auth::logout();
@@ -103,8 +103,10 @@ if($user->role==='admin'){
                        ->latest('id')
                        ->get();
 
+        // Revenue is recognised on delivery only, including archived delivered
+        // orders. Pending/processing/archived-open orders are not spend.
         $totalSpent = $orders
-            ->where('status', '!=', 'cancelled')
+            ->where('status', 'delivered')
             ->sum('total_amount');
 
         return view('admin.userDetails', compact('user', 'orders', 'totalSpent'));
@@ -115,7 +117,7 @@ if($user->role==='admin'){
         User::where('role','user')->where('id',$id)->delete();
         return redirect()
             ->route('user.list')
-            ->with('success', 'User deleted successful!');  
+            ->with('success', 'User deleted successfully!');
     }
 
 

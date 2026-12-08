@@ -150,10 +150,12 @@
 
                 <div class="product-image">
 
-                    <img
-                        src="{{ $item->product->image_url }}"
-                        alt="{{ $item->product->name }}"
-                    >
+                    @if ($item->product)
+                        <img
+                            src="{{ $item->product->image_url }}"
+                            alt="{{ $item->product->name }}"
+                        >
+                    @endif
 
                 </div>
 
@@ -161,11 +163,11 @@
                 <div class="product-info">
 
                     <h3>
-                        {{ $item->product->name }}
+                        {{ $item->product?->name ?? 'Product no longer available' }}
                     </h3>
 
                     <p>
-                        {{ $item->product->description }}
+                        {{ $item->product?->description ?? 'This product has been removed from the catalog.' }}
                     </p>
 
                 </div>

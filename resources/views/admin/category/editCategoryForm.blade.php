@@ -82,7 +82,7 @@
                         name="description"
                         rows="6"
                         placeholder="Write a short description for this category..."
-                    >{{ $category->description }}"</textarea>
+                    >{{ $category->description }}</textarea>
 
                 </div>
 

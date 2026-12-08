@@ -23,6 +23,24 @@ class UserFactory extends Factory
         ];
     }
 
+    /**
+     * users.role is NOT NULL and intentionally not mass-assignable, so it
+     * must be set directly after the model is made.
+     */
+    public function configure(): static
+    {
+        return $this->afterMaking(function (User $user) {
+            if ($user->role === null) {
+                $user->role = 'user';
+            }
+        });
+    }
+
+    public function admin(): static
+    {
+        return $this->afterMaking(fn (User $user) => $user->role = 'admin');
+    }
+
     public function unverified(): static
     {
         return $this->state(fn (array $attributes) => [

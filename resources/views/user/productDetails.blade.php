@@ -46,7 +46,7 @@
                 href="{{ route('product.page', ['category' => $product->category_id]) }}"
                 class="details-category"
             >
-                {{ $product->category->name }}
+                {{ $product->category?->name ?? 'Uncategorized' }}
             </a>
 
 
@@ -192,7 +192,7 @@
 
             <div>
                 <span>Category</span>
-                <strong>{{ $product->category->name }}</strong>
+                <strong>{{ $product->category?->name ?? 'Uncategorized' }}</strong>
             </div>
 
             @if ($product->details && $product->details->brand)
@@ -252,7 +252,7 @@
                         <div class="similar-info">
 
                             <span class="similar-category">
-                                {{ $similar->category->name }}
+                                {{ $similar->category?->name ?? 'Uncategorized' }}
                             </span>
 
                             <h3>

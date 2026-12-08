@@ -59,7 +59,7 @@ $category->name=$request->name;
 Category::destroy($id);
  return redirect()
             ->route('category.list')
-            ->with('success', 'Category Deleted successful!');    
+            ->with('success', 'Category deleted successfully!');
     }
 
      public function showCategoryList(){

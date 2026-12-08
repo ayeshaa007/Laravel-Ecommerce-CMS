@@ -16,6 +16,7 @@ class DatabaseSeeder extends Seeder
         $this->createUser('Demo User', 'user@example.com', 'user');
 
         $this->call([
+            RbacSeeder::class,
             CategorySeeder::class,
             ProductSeeder::class,
         ]);

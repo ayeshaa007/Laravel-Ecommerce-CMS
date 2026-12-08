@@ -43,12 +43,14 @@
         </div>
 
 
-        <a
-            href="{{ route('product.add.form') }}"
-            class="add-product-btn"
-        >
-            + Add Product
-        </a>
+        @can('products.create')
+            <a
+                href="{{ route('product.add.form') }}"
+                class="add-product-btn"
+            >
+                + Add Product
+            </a>
+        @endcan
 
     </div>
 
@@ -223,7 +225,7 @@
 
                                 <span class="category">
 
-                                    {{ $product->category->name }}
+                                    {{ $product->category?->name ?? 'Uncategorized' }}
 
                                 </span>
 
@@ -280,6 +282,7 @@
                                 <div class="actions">
 
 
+                                    @can('products.edit')
                                     <a
                                         href="{{ route('product.edit.form', $product->id) }}"
                                         class="edit-btn"
@@ -288,8 +291,10 @@
                                         Edit
 
                                     </a>
+                                    @endcan
 
 
+                                    @can('products.delete')
                                     <form
                                         action="{{ route('product.delete', $product->id) }}"
                                         method="POST"
@@ -316,6 +321,7 @@
                                         </button>
 
                                     </form>
+                                    @endcan
 
 
                                 </div>

@@ -8,6 +8,10 @@ use App\Http\Controllers\ProductController;
 use App\Http\Controllers\OrderController;
 use App\Http\Controllers\CartController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\AuditLogController;
+use App\Http\Controllers\AnalyticsController;
+use App\Http\Controllers\OrderExportController;
+use App\Http\Controllers\StaffController;
 
 
 
@@ -28,50 +32,102 @@ Route::post('/login/user',[UserController::class,'handleLoginUser'])->name('logi
 
 Route::post('/logout',[UserController::class,'logout'])->middleware('auth')->name('logout');
 
+Route::get('/admin/pending-access', function () {
+    return view('admin.pendingAccess');
+})->middleware('auth')->name('admin.pending-access');
+
 Route::middleware(['auth', 'admin'])->group(function () {
-Route::get('/admin/dashboard',[DashboardController::class,'showAdminDashboard'])->name('dashboard.admin');
+Route::get('/admin/dashboard',[DashboardController::class,'showAdminDashboard'])
+    ->middleware('permission:dashboard.view')->name('dashboard.admin');
 
-Route::get('/list/users',[UserController::class,'showUsersList'])->name('user.list');
-Route::get('/admin/users/{id}',[UserController::class,'showUserDetails'])->whereNumber('id')->name('user.show');
-Route::delete('/delete/user/{id}',[UserController::class,'deleteUser'])->name('user.delete');
+Route::get('/list/users',[UserController::class,'showUsersList'])
+    ->middleware('permission:customers.view')->name('user.list');
+Route::get('/admin/users/{id}',[UserController::class,'showUserDetails'])
+    ->whereNumber('id')->middleware('permission:customers.view')->name('user.show');
+Route::delete('/delete/user/{id}',[UserController::class,'deleteUser'])
+    ->middleware('permission:customers.delete')->name('user.delete');
 
 
 
-Route::prefix('/category')->group(function (){
-Route::get('/add/form',[CategoryController::class,'showCategoryAddForm'])->name('category.add.form');
-Route::post('/add',[CategoryController::class,'handleAddCategory'])->name('category.add');
+Route::prefix('/category')->middleware('permission:categories.view')->group(function (){
+Route::get('/add/form',[CategoryController::class,'showCategoryAddForm'])
+    ->middleware('permission:categories.create')->name('category.add.form');
+Route::post('/add',[CategoryController::class,'handleAddCategory'])
+    ->middleware('permission:categories.create')->name('category.add');
 
-Route::get('/edit/form/{id}',[CategoryController::class,'showCategoryEditForm'])->name('category.edit.form');
-Route::post('/edit/{id}',[CategoryController::class,'handleEditCategory'])->name('category.edit');
+Route::get('/edit/form/{id}',[CategoryController::class,'showCategoryEditForm'])
+    ->middleware('permission:categories.edit')->name('category.edit.form');
+Route::post('/edit/{id}',[CategoryController::class,'handleEditCategory'])
+    ->middleware('permission:categories.edit')->name('category.edit');
 
-Route::delete('/delete/{id}',[CategoryController::class,'deleteCategory'])->name('category.delete');
+Route::delete('/delete/{id}',[CategoryController::class,'deleteCategory'])
+    ->middleware('permission:categories.delete')->name('category.delete');
 Route::get('/list',[CategoryController::class,'showCategoryList'])->name('category.list');
 
 });
 
 
 
-Route::prefix('/product')->group(function (){
-Route::get('/add/form',[ProductController::class,'showProductAddForm'])->name('product.add.form');
-Route::post('/add',[ProductController::class,'handleAddProduct'])->name('product.add');
+Route::prefix('/product')->middleware('permission:products.view')->group(function (){
+Route::get('/add/form',[ProductController::class,'showProductAddForm'])
+    ->middleware('permission:products.create')->name('product.add.form');
+Route::post('/add',[ProductController::class,'handleAddProduct'])
+    ->middleware('permission:products.create')->name('product.add');
 
-Route::get('/edit/form/{id}',[ProductController::class,'showProductEditForm'])->name('product.edit.form');
-Route::post('/edit/{id}',[ProductController::class,'handleEditProduct'])->name('product.edit');
+Route::get('/edit/form/{id}',[ProductController::class,'showProductEditForm'])
+    ->middleware('permission:products.edit')->name('product.edit.form');
+Route::post('/edit/{id}',[ProductController::class,'handleEditProduct'])
+    ->middleware('permission:products.edit')->name('product.edit');
 
-Route::delete('/delete/{id}',[ProductController::class,'deleteProduct'])->name('product.delete');
+Route::delete('/delete/{id}',[ProductController::class,'deleteProduct'])
+    ->middleware('permission:products.delete')->name('product.delete');
 Route::get('/list',[ProductController::class,'showProductList'])->name('product.list');
 
 
 
 });
 
-Route::get('admin/orders/list',[OrderController::class,'showOrderList'])->name('order.list');
-Route::get('/admin/orderItems/order/{id}', [OrderController::class, 'showOrderItemsList'])->name('order.items.list');
+Route::get('admin/orders/list',[OrderController::class,'showOrderList'])
+    ->middleware('permission:orders.view')->name('order.list');
+Route::get('admin/orders/archived', [OrderController::class, 'showArchivedOrderList'])
+    ->middleware('permission:orders.view')->name('order.archived');
+Route::get('/admin/orderItems/order/{id}', [OrderController::class, 'showOrderItemsList'])
+    ->whereNumber('id')->middleware('permission:orders.view')->name('order.items.list');
 Route::post('/order/status/{id}', [OrderController::class, 'updateOrderStatus'])
-    ->name('order.status.update');
+    ->middleware('permission:orders.status.update')->name('order.status.update');
 
 Route::post('/order/delete/{id}', [OrderController::class, 'deleteOrder'])
-    ->name('order.delete');
+    ->middleware('permission:orders.delete')->name('order.delete');
+
+Route::get('/admin/audit-log', [AuditLogController::class, 'index'])
+    ->middleware('permission:audit.view')->name('audit.log');
+
+Route::get('/admin/staff', [StaffController::class, 'index'])
+    ->middleware('permission:staff.manage')->name('staff.index');
+Route::get('/admin/staff/{id}', [StaffController::class, 'show'])
+    ->whereNumber('id')
+    ->middleware('permission:staff.manage')->name('staff.show');
+Route::post('/admin/staff/{id}/role', [StaffController::class, 'updateRole'])
+    ->whereNumber('id')
+    ->middleware('permission:staff.manage')->name('staff.role.update');
+Route::delete('/admin/staff/{id}/access', [StaffController::class, 'removeAccess'])
+    ->whereNumber('id')
+    ->middleware('permission:staff.manage')->name('staff.access.remove');
+
+Route::get('/admin/analytics', [AnalyticsController::class, 'index'])
+    ->middleware('permission:analytics.view')->name('analytics.index');
+Route::get('/admin/analytics/series', [AnalyticsController::class, 'series'])
+    ->middleware('permission:analytics.view')->name('analytics.series');
+
+Route::get('/admin/orders/export/csv', [OrderExportController::class, 'exportOrdersCsv'])
+    ->middleware('permission:orders.export')->name('orders.export.csv');
+Route::get('/admin/inventory/export/csv', [OrderExportController::class, 'exportInventoryCsv'])
+    ->middleware('permission:inventory.export')->name('inventory.export.csv');
+
+Route::get('/admin/orders/{order}/invoice', [OrderExportController::class, 'invoicePdf'])
+    ->middleware('permission:orders.view')->name('order.invoice');
+Route::get('/admin/orders/{order}/packing-slip', [OrderExportController::class, 'packingSlipPdf'])
+    ->middleware('permission:orders.view')->name('order.packing.slip');
 
 });
 

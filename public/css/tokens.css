@@ -14,51 +14,168 @@
     font-display: swap;
 }
 
+/*
+    AYZORA design tokens — the ONLY file allowed to contain hex values.
+    Spec & WCAG pairings: docs/design-spec.md
+*/
 :root {
+    /* Surfaces & backgrounds */
     --ivory: #F7F3EE;
     --surface: #FFFFFF;
-    --accent: #B86F52;
-    --accent-strong: #A65D41;
-    --accent-dark: #8E4D34;
+    --admin-bg: #F2EDE6;
     --champagne: #D8C3A5;
     --champagne-soft: #F1E7D8;
     --champagne-faint: #FAF6F0;
     --espresso: #2B211D;
     --espresso-soft: #3D312B;
 
+    /* Text hierarchy */
     --text: #2B211D;
     --text-muted: #5A4D45;
     --text-soft: #75675D;
     --on-dark: #F7F3EE;
     --on-dark-muted: #CDBFAF;
 
+    /* Accent states */
+    --accent: #B86F52;
+    --accent-strong: #A65D41;
+    --accent-dark: #8E4D34;
+    --accent-soft: #F3E3DB;
+    --accent-faint: #FAF0EB;
+
+    /* Borders */
     --border: #E9DFD2;
     --border-strong: #D8C3A5;
+    --divider: #EFE9E0;
 
+    /* Semantic status: text/bg/border triads — never use the raw hue as text on tint. */
     --success: #3E7A4C;
+    --success-text: #2E5F3B;
     --success-bg: #E8F1E6;
     --success-border: #CFE3CC;
     --warning: #8F6410;
+    --warning-text: #8F6410;
     --warning-bg: #FAF0D8;
+    --warning-border: #EBDCB4;
     --danger: #B3392E;
+    --danger-text: #97271D;
     --danger-bg: #F8E4E0;
     --danger-border: #EFCBC5;
     --info: #3F6585;
+    --info-text: #3F6585;
     --info-bg: #E7EEF4;
+    --info-border: #CFDCE8;
     --info-hover: #D6E2EC;
     --purple: #765684;
+    --purple-text: #5F4570;
     --purple-bg: #EFE8F1;
+    --purple-border: #DFD2E4;
 
+    /* Shape */
     --radius-sm: 8px;
     --radius: 12px;
     --radius-lg: 18px;
 
+    /* Depth */
     --shadow-sm: 0 1px 2px rgba(43, 33, 29, 0.05);
     --shadow-md: 0 12px 30px rgba(43, 33, 29, 0.08);
 
+    /* Type */
     --font-heading: 'Cormorant Garamond', 'Playfair Display', Georgia, 'Times New Roman', serif;
     --font-body: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
 
+    /* Motion */
     --ease: cubic-bezier(0.22, 0.61, 0.36, 1);
     --duration: 0.25s;
+}
+
+/*
+    ADMIN SCOPE — flat, dense, scannable.
+    Overrides tokens locally; no new colors introduced.
+    Applied via <body class="admin-layout"> in layouts/adminLayout.blade.php.
+*/
+.admin-layout {
+    --radius-sm: 6px;
+    --radius: 10px;
+    --radius-lg: 14px;
+    --shadow-md: var(--shadow-sm);
+}
+
+/*
+    Admin data tables: dense rows, tabular numerals, champagne-ruled headers.
+*/
+.table-admin {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.table-admin th {
+    font-family: var(--font-body);
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    background: var(--champagne-soft);
+    border-bottom: 1px solid var(--border-strong);
+    padding: 10px 14px;
+    text-align: left;
+}
+
+.table-admin td {
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--divider);
+    font-size: 0.875rem;
+    color: var(--text);
+    line-height: 1.4;
+}
+
+.table-admin tbody tr:hover {
+    background: var(--accent-faint);
+}
+
+/* All figures (prices, quantities, dates, IPs) align and compare cleanly. */
+.table-admin .num,
+.table-admin td.num {
+    font-variant-numeric: tabular-nums;
+}
+
+/* Status badges: always a triad (text on tint with border), never color alone. */
+.badge {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    line-height: 1.4;
+    border: 1px solid transparent;
+}
+
+.badge--success { color: var(--success-text); background: var(--success-bg); border-color: var(--success-border); }
+.badge--warning { color: var(--warning-text); background: var(--warning-bg); border-color: var(--warning-border); }
+.badge--danger  { color: var(--danger-text);  background: var(--danger-bg);  border-color: var(--danger-border); }
+.badge--info    { color: var(--info-text);    background: var(--info-bg);    border-color: var(--info-border); }
+.badge--purple  { color: var(--purple-text);  background: var(--purple-bg);  border-color: var(--purple-border); }
+
+/* Audit log diff coloring: old values muted, new values emphasized. */
+.audit-diff {
+    font-size: 0.8125rem;
+    color: var(--text-muted);
+    padding: 1px 0;
+}
+
+.audit-diff .diff-old {
+    color: var(--text-soft);
+    text-decoration: line-through;
+}
+
+.audit-diff .diff-new {
+    color: var(--text);
+    font-weight: 600;
+}
+
+/* Global focus ring: terracotta on light surfaces passes 3:1 as a UI component. */
+:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
 }

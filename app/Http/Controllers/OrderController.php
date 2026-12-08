@@ -7,7 +7,9 @@ use Illuminate\Http\Request;
 use App\Models\Order;
 use App\Models\Cart;
 use App\Models\OrderItem;
+use App\Services\StockService;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\Rule;
 
 class OrderController extends Controller
 {
@@ -28,11 +30,13 @@ class OrderController extends Controller
 
         $cartItems = Cart::where('user_id', $user->id)
                          ->with('product')
-                         ->get();
+                         ->get()
+                         ->filter(fn ($item) => $item->product !== null)
+                         ->values();
 
         if ($cartItems->isEmpty()) {
             return redirect()->route('cart.page')
-                ->with('error', 'Your cart is empty.');
+                ->with('error', 'Your cart has no available products. Please review it.');
         }
 
         $total = $cartItems->sum(
@@ -133,6 +137,10 @@ class OrderController extends Controller
             $orderItem->price = $item->product->price;
 
             $orderItem->save();
+
+            // Stock was already reserved when the item entered the cart;
+            // record the conversion in the ledger (no quantity change).
+            StockService::convertReservation($item, $order);
         }
 
         Cart::where('user_id', $user->id)->delete();
@@ -147,7 +155,7 @@ public function showConfirmation($id)
 {
     $order = Order::with('orderItems.product')->findOrFail($id);
 
-    if ($order->user_id !== Auth::id() && Auth::user()->role !== 'admin') {
+    if ($order->user_id !== Auth::id() && ! Auth::user()->can('orders.view')) {
         abort(403);
     }
 
@@ -158,7 +166,7 @@ public function showOrderItems($id)
 {
     $order = Order::with('orderItems.product')->findOrFail($id);
 
-    if ($order->user_id !== Auth::id() && Auth::user()->role !== 'admin') {
+    if ($order->user_id !== Auth::id() && ! Auth::user()->can('orders.view')) {
         abort(403);
     }
 
@@ -167,9 +175,23 @@ public function showOrderItems($id)
 
 public function showOrderList()
 {
-    $orders = Order::withCount('orderItems')->latest()->get();
+    $orders = Order::active()->withCount('orderItems')->latest()->get();
 
     return view('admin.orders.orderList', compact('orders'));
+}
+
+/**
+ * Read-only history of archived orders. Archived orders are immutable
+ * and are intentionally kept out of the operational order list.
+ */
+public function showArchivedOrderList()
+{
+    $orders = Order::archived()
+        ->with(['user', 'orderItems'])
+        ->latest('archived_at')
+        ->get();
+
+    return view('admin.orders.archivedOrderList', compact('orders'));
 }
 
 public function showOrderItemsList($id)
@@ -183,27 +205,83 @@ public function showOrderItemsList($id)
 public function updateOrderStatus(Request $request, $id)
 {
     $request->validate([
-        'status' => 'required|in:pending,processing,shipped,delivered,cancelled',
+        'status' => ['required', Rule::in(Order::STATUSES)],
     ]);
 
-    $order = Order::findOrFail($id);
+    $order = Order::with('orderItems')->findOrFail($id);
+    $newStatus = $request->status;
 
-    $order->status = $request->status;
+    if ($order->archived_at !== null) {
+        return redirect()->back()->with(
+            'error',
+            'Archived orders are read-only and cannot be updated.'
+        );
+    }
 
-    $order->save();
+    if ($order->status === $newStatus) {
+        return redirect()->back()->with('success', 'Order status unchanged.');
+    }
+
+    // Guardrail: block invalid jumps (e.g. cancelled -> delivered).
+    if (!$order->canTransitionTo($newStatus)) {
+        return redirect()->back()->with(
+            'error',
+            "Cannot move an order from {$order->status} to {$newStatus}."
+        );
+    }
+
+    try {
+        DB::transaction(function () use ($order, $newStatus) {
+            if ($newStatus === 'cancelled') {
+                // Give the units back and log each movement.
+                StockService::restockCancelledOrder($order);
+            }
+
+            if ($order->status === 'cancelled' && $newStatus === 'pending') {
+                // Reopening: the units were returned on cancel, so take them again.
+                StockService::redeductReopenedOrder($order);
+            }
+
+            $order->status = $newStatus;
+            $order->save(); // Auditable records old/new status + acting admin
+        });
+    } catch (\DomainException $e) {
+        return redirect()->back()->with('error', $e->getMessage());
+    }
 
     return redirect()->back()->with('success', 'Order status updated.');
 }
 
 public function deleteOrder($id)
 {
-    $order = Order::findOrFail($id);
+    try {
+        DB::transaction(function () use ($id) {
+            $order = Order::with('orderItems')->lockForUpdate()->findOrFail($id);
 
-    $order->delete();
+            if ($order->archived_at !== null) {
+                throw new \DomainException('Order is already archived.');
+            }
+
+            // Only pending/processing orders still hold stock. Shipped
+            // orders are already dispatched and must not be restocked
+            // automatically; delivered/cancelled orders are final.
+            if (in_array($order->status, ['pending', 'processing'], true)) {
+                StockService::restockArchivedOrder($order);
+            }
+
+            // Orders are historical records: archive them instead of deleting.
+            $order->archived_at = now();
+            $order->save();
+        });
+    } catch (\DomainException $e) {
+        return redirect()
+            ->route('order.list')
+            ->with('error', $e->getMessage());
+    }
 
     return redirect()
         ->route('order.list')
-        ->with('success', 'Order deleted successfully.');
+        ->with('success', 'Order archived successfully.');
 }
 
 }

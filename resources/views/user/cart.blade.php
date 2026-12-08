@@ -57,6 +57,8 @@
 
                 @foreach($cartItems as $item)
 
+                    @if ($item->product)
+
                     <div class="cart-item">
 
 
@@ -135,6 +137,42 @@
                         </form>
 
                     </div>
+
+                    @else
+
+                    <div class="cart-item">
+
+                        <div class="product-info">
+
+                            <h3>
+                                Product no longer available
+                            </h3>
+
+                            <p>
+                                This product has been removed from the catalog.
+                            </p>
+
+                        </div>
+
+                        <form
+                            action="{{ route('cart.delete',$item->id) }}"
+                            method="POST"
+                            class="remove-form"
+                        >
+
+                            @csrf
+
+                            @method('DELETE')
+
+                            <button type="submit" title="Remove">
+                                ×
+                            </button>
+
+                        </form>
+
+                    </div>
+
+                    @endif
 
                 @endforeach
 

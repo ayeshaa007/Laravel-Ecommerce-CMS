@@ -44,6 +44,32 @@
     font-size: 14px;
 }
 
+.archived-notice {
+    margin-bottom: 25px;
+
+    padding: 14px 18px;
+
+    border: 1px solid var(--warning, #e0b252);
+
+    border-left: 4px solid var(--warning, #e0b252);
+
+    border-radius: 8px;
+
+    background: #fdf7e6;
+
+    color: var(--text-soft);
+
+    font-size: 13px;
+}
+
+.archived-notice strong {
+    display: block;
+
+    margin-bottom: 4px;
+
+    color: var(--text);
+}
+
 .back-btn {
     display: inline-flex;
 
