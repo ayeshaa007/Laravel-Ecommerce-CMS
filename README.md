@@ -662,6 +662,8 @@ See [docs/backup-and-restore.md](docs/backup-and-restore.md) for:
 
 **Ayesha**
 
+Built by Ayesha as an Internship project.
+
 - GitHub: [@ayeshaa007](https://github.com/ayeshaa007)
 - Email: [2488ayesha@gmail.com](mailto:2488ayesha@gmail.com)
 
